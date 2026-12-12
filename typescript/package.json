@@ -1,0 +1,43 @@
+{
+  "name": "@jordysupport/floodcheck",
+  "version": "3.0.0",
+  "description": "Zero-bloat native fetch TypeScript SDK for FloodCheck API v3.0 (FEMA flood zones, SLOSH surge depth, evacuation zones, NRI, CRS, and batch risk).",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "npm run build && tsc --noEmit",
+    "test": "npm run typecheck && node --test tests/client.test.ts"
+  },
+  "keywords": [
+    "flood",
+    "fema",
+    "nfhl",
+    "slosh",
+    "storm-surge",
+    "gis",
+    "geojson",
+    "floodcheck"
+  ],
+  "author": "JordySupport LLC",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
