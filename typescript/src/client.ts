@@ -10,6 +10,7 @@ import type {
   SurgeDepthParams,
 } from "./types.js";
 
+export const DEFAULT_API_BASE_URL = "https://api.floodcheck.us";
 export const DEFAULT_RAPIDAPI_BASE_URL = "https://floodcheck-api-v1-1.p.rapidapi.com";
 export const DEFAULT_RAPIDAPI_HOST = "floodcheck-api-v1-1.p.rapidapi.com";
 export const DEFAULT_RAILWAY_BASE_URL = "https://floodcheck-api-production.up.railway.app";
@@ -102,7 +103,8 @@ export class FloodCheckClient {
   private readonly fetchImpl: typeof globalThis.fetch;
 
   constructor(options: FloodCheckClientOptions = {}) {
-    const apiKey = options.apiKey ?? readEnv("FLOODCHECK_RAPIDAPI_KEY");
+    const apiKey = options.apiKey ?? readEnv("FLOODCHECK_API_KEY");
+    const rapidapiKey = options.rapidapiKey ?? readEnv("FLOODCHECK_RAPIDAPI_KEY");
     const webAppSecret = options.webAppSecret ?? readEnv("FLOODCHECK_APP_SECRET");
     const rapidapiHost = options.rapidapiHost ?? readEnv("FLOODCHECK_RAPIDAPI_HOST") ?? DEFAULT_RAPIDAPI_HOST;
     const envBaseUrl = readEnv("FLOODCHECK_BASE_URL");
@@ -113,17 +115,20 @@ export class FloodCheckClient {
 
     let resolvedBase: string;
     if (apiKey) {
-      headers["X-RapidAPI-Key"] = apiKey;
+      headers["X-API-Key"] = apiKey;
+      resolvedBase = options.baseUrl ?? envBaseUrl ?? DEFAULT_API_BASE_URL;
+    } else if (rapidapiKey) {
+      headers["X-RapidAPI-Key"] = rapidapiKey;
       headers["X-RapidAPI-Host"] = rapidapiHost;
       resolvedBase = options.baseUrl ?? envBaseUrl ?? DEFAULT_RAPIDAPI_BASE_URL;
     } else if (webAppSecret) {
       headers["X-Web-App-Secret"] = webAppSecret;
       resolvedBase = options.baseUrl ?? envBaseUrl ?? DEFAULT_RAILWAY_BASE_URL;
     } else if (options.allowUnauthenticated) {
-      resolvedBase = options.baseUrl ?? envBaseUrl ?? DEFAULT_RAILWAY_BASE_URL;
+      resolvedBase = options.baseUrl ?? envBaseUrl ?? DEFAULT_API_BASE_URL;
     } else {
       throw new Error(
-        "Authentication required: pass apiKey (RapidAPI) or webAppSecret (direct Railway), or set FLOODCHECK_RAPIDAPI_KEY / FLOODCHECK_APP_SECRET."
+        "Authentication required: pass apiKey (direct https://api.floodcheck.us), rapidapiKey (RapidAPI), or webAppSecret (direct Railway), or set FLOODCHECK_API_KEY / FLOODCHECK_RAPIDAPI_KEY / FLOODCHECK_APP_SECRET."
       );
     }
 
@@ -196,6 +201,10 @@ export class FloodCheckClient {
 
   async health(): Promise<FloodCheckPayload> {
     return this.request("GET", "/health");
+  }
+
+  async credits(): Promise<FloodCheckPayload> {
+    return this.request("GET", "/v1/credits");
   }
 
   async floodZone(params: CoordinatesParams): Promise<FloodCheckPayload> {

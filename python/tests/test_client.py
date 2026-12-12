@@ -9,6 +9,7 @@ import httpx
 import pytest
 
 from floodcheck import (
+    DEFAULT_API_BASE_URL,
     DEFAULT_RAILWAY_BASE_URL,
     DEFAULT_RAPIDAPI_BASE_URL,
     DEFAULT_RAPIDAPI_HOST,
@@ -27,11 +28,30 @@ def _recording_transport(recorded: list[httpx.Request], status_code: int = 200, 
     return httpx.MockTransport(handler)
 
 
-def test_rapidapi_headers_and_default_base_url():
+def test_direct_api_key_headers_and_default_base_url():
     recorded: list[httpx.Request] = []
     transport = _recording_transport(recorded)
 
-    with FloodCheckClient(api_key="test-rapid-key", transport=transport) as client:
+    with FloodCheckClient(api_key="fc_live_test_key", transport=transport) as client:
+        assert client.base_url == DEFAULT_API_BASE_URL
+        res = client.flood_zone(26.9298, -82.0454)
+        assert res["ok"] is True
+        creds = client.credits()
+        assert creds["ok"] is True
+
+    req = recorded[0]
+    assert str(req.url).startswith(DEFAULT_API_BASE_URL + "/v1/flood-zone")
+    assert req.headers["x-api-key"] == "fc_live_test_key"
+    assert "x-rapidapi-key" not in req.headers
+    assert "x-web-app-secret" not in req.headers
+    assert recorded[1].url.path == "/v1/credits"
+
+
+def test_rapidapi_headers_and_secondary_base_url():
+    recorded: list[httpx.Request] = []
+    transport = _recording_transport(recorded)
+
+    with FloodCheckClient(rapidapi_key="test-rapid-key", transport=transport) as client:
         assert client.base_url == DEFAULT_RAPIDAPI_BASE_URL
         res = client.flood_zone(26.9298, -82.0454)
         assert res["ok"] is True
@@ -40,6 +60,7 @@ def test_rapidapi_headers_and_default_base_url():
     assert str(req.url).startswith(DEFAULT_RAPIDAPI_BASE_URL + "/v1/flood-zone")
     assert req.headers["x-rapidapi-key"] == "test-rapid-key"
     assert req.headers["x-rapidapi-host"] == DEFAULT_RAPIDAPI_HOST
+    assert "x-api-key" not in req.headers
     assert "x-web-app-secret" not in req.headers
 
 
@@ -74,6 +95,7 @@ def test_env_var_fallback(monkeypatch: pytest.MonkeyPatch):
 
 
 def test_missing_credentials_raises(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.delenv("FLOODCHECK_API_KEY", raising=False)
     monkeypatch.delenv("FLOODCHECK_RAPIDAPI_KEY", raising=False)
     monkeypatch.delenv("FLOODCHECK_APP_SECRET", raising=False)
     with pytest.raises(ValueError, match="Authentication required"):

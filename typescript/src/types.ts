@@ -1,13 +1,15 @@
 export type OutputFormat = "json" | "geojson";
 
 export interface FloodCheckClientOptions {
-  /** RapidAPI key (`X-RapidAPI-Key`). Falls back to `FLOODCHECK_RAPIDAPI_KEY` env var if available. */
+  /** Direct FloodCheck API key (`X-API-Key`). Falls back to `FLOODCHECK_API_KEY` env var if available. */
   apiKey?: string;
+  /** RapidAPI key (`X-RapidAPI-Key`). Falls back to `FLOODCHECK_RAPIDAPI_KEY` env var if available. */
+  rapidapiKey?: string;
   /** RapidAPI host header (`X-RapidAPI-Host`). Defaults to `floodcheck-api-v1-1.p.rapidapi.com`. */
   rapidapiHost?: string;
   /** Direct Railway app secret (`X-Web-App-Secret`). Falls back to `FLOODCHECK_APP_SECRET` env var if available. */
   webAppSecret?: string;
-  /** Override base URL. Defaults to RapidAPI gateway or Railway origin based on auth mode. */
+  /** Override base URL. Defaults to `https://api.floodcheck.us`, RapidAPI gateway, or Railway origin based on auth mode. */
   baseUrl?: string;
   /** Request timeout in milliseconds. Defaults to 30000. */
   timeoutMs?: number;

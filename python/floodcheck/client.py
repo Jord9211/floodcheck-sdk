@@ -7,6 +7,7 @@ from typing import Any, Literal, Sequence
 
 import httpx
 
+DEFAULT_API_BASE_URL = "https://api.floodcheck.us"
 DEFAULT_RAPIDAPI_BASE_URL = "https://floodcheck-api-v1-1.p.rapidapi.com"
 DEFAULT_RAPIDAPI_HOST = "floodcheck-api-v1-1.p.rapidapi.com"
 DEFAULT_RAILWAY_BASE_URL = "https://floodcheck-api-production.up.railway.app"
@@ -32,12 +33,16 @@ class FloodCheckError(Exception):
 def _resolve_config(
     *,
     api_key: str | None,
+    rapidapi_key: str | None,
     rapidapi_host: str | None,
     web_app_secret: str | None,
     base_url: str | None,
     allow_unauthenticated: bool,
 ) -> tuple[str, dict[str, str]]:
-    resolved_api_key = api_key if api_key is not None else os.getenv("FLOODCHECK_RAPIDAPI_KEY")
+    resolved_api_key = api_key if api_key is not None else os.getenv("FLOODCHECK_API_KEY")
+    resolved_rapidapi_key = (
+        rapidapi_key if rapidapi_key is not None else os.getenv("FLOODCHECK_RAPIDAPI_KEY")
+    )
     resolved_secret = web_app_secret if web_app_secret is not None else os.getenv("FLOODCHECK_APP_SECRET")
     resolved_host = rapidapi_host or os.getenv("FLOODCHECK_RAPIDAPI_HOST") or DEFAULT_RAPIDAPI_HOST
     env_base_url = os.getenv("FLOODCHECK_BASE_URL")
@@ -45,18 +50,22 @@ def _resolve_config(
     headers: dict[str, str] = {"Accept": "application/json"}
 
     if resolved_api_key:
-        headers["X-RapidAPI-Key"] = resolved_api_key
+        headers["X-API-Key"] = resolved_api_key
+        resolved_base = base_url or env_base_url or DEFAULT_API_BASE_URL
+    elif resolved_rapidapi_key:
+        headers["X-RapidAPI-Key"] = resolved_rapidapi_key
         headers["X-RapidAPI-Host"] = resolved_host
         resolved_base = base_url or env_base_url or DEFAULT_RAPIDAPI_BASE_URL
     elif resolved_secret:
         headers["X-Web-App-Secret"] = resolved_secret
         resolved_base = base_url or env_base_url or DEFAULT_RAILWAY_BASE_URL
     elif allow_unauthenticated:
-        resolved_base = base_url or env_base_url or DEFAULT_RAILWAY_BASE_URL
+        resolved_base = base_url or env_base_url or DEFAULT_API_BASE_URL
     else:
         raise ValueError(
-            "Authentication required: provide api_key (RapidAPI) or web_app_secret (direct Railway), "
-            "or set FLOODCHECK_RAPIDAPI_KEY / FLOODCHECK_APP_SECRET."
+            "Authentication required: provide api_key (direct https://api.floodcheck.us), "
+            "rapidapi_key (RapidAPI), or web_app_secret (direct Railway), "
+            "or set FLOODCHECK_API_KEY / FLOODCHECK_RAPIDAPI_KEY / FLOODCHECK_APP_SECRET."
         )
 
     return resolved_base.rstrip("/"), headers
@@ -157,6 +166,7 @@ class FloodCheckClient:
         self,
         *,
         api_key: str | None = None,
+        rapidapi_key: str | None = None,
         rapidapi_host: str | None = None,
         web_app_secret: str | None = None,
         base_url: str | None = None,
@@ -167,6 +177,7 @@ class FloodCheckClient:
     ) -> None:
         resolved_base, headers = _resolve_config(
             api_key=api_key,
+            rapidapi_key=rapidapi_key,
             rapidapi_host=rapidapi_host,
             web_app_secret=web_app_secret,
             base_url=base_url,
@@ -193,6 +204,9 @@ class FloodCheckClient:
 
     def health(self) -> dict[str, Any]:
         return _parse_response(self._client.get("/health"))
+
+    def credits(self) -> dict[str, Any]:
+        return _parse_response(self._client.get("/v1/credits"))
 
     def flood_zone(
         self,
@@ -285,6 +299,7 @@ class AsyncFloodCheckClient:
         self,
         *,
         api_key: str | None = None,
+        rapidapi_key: str | None = None,
         rapidapi_host: str | None = None,
         web_app_secret: str | None = None,
         base_url: str | None = None,
@@ -295,6 +310,7 @@ class AsyncFloodCheckClient:
     ) -> None:
         resolved_base, headers = _resolve_config(
             api_key=api_key,
+            rapidapi_key=rapidapi_key,
             rapidapi_host=rapidapi_host,
             web_app_secret=web_app_secret,
             base_url=base_url,
@@ -321,6 +337,9 @@ class AsyncFloodCheckClient:
 
     async def health(self) -> dict[str, Any]:
         return _parse_response(await self._client.get("/health"))
+
+    async def credits(self) -> dict[str, Any]:
+        return _parse_response(await self._client.get("/v1/credits"))
 
     async def flood_zone(
         self,

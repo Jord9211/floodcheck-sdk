@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  DEFAULT_API_BASE_URL,
   DEFAULT_RAILWAY_BASE_URL,
   DEFAULT_RAPIDAPI_BASE_URL,
   DEFAULT_RAPIDAPI_HOST,
@@ -53,10 +54,29 @@ function createMockFetch(
 }
 
 describe("FloodCheckClient (TypeScript SDK)", () => {
-  it("uses RapidAPI gateway URL and headers by default", async () => {
+  it("uses direct api.floodcheck.us URL and X-API-Key header by default", async () => {
     const recorded: RecordedRequest[] = [];
     const client = new FloodCheckClient({
-      apiKey: "rapid-test-key",
+      apiKey: "fc_live_test_key",
+      fetch: createMockFetch(recorded),
+    });
+
+    assert.equal(client.baseUrl, DEFAULT_API_BASE_URL);
+    await client.floodZone({ lat: 26.9298, lon: -82.0454 });
+    await client.credits();
+
+    assert.equal(recorded.length, 2);
+    assert.ok(recorded[0].url.startsWith(`${DEFAULT_API_BASE_URL}/v1/flood-zone?`));
+    assert.equal(recorded[0].headers["x-api-key"], "fc_live_test_key");
+    assert.equal(recorded[0].headers["x-rapidapi-key"], undefined);
+    assert.equal(recorded[0].headers["x-web-app-secret"], undefined);
+    assert.equal(recorded[1].url, `${DEFAULT_API_BASE_URL}/v1/credits`);
+  });
+
+  it("supports RapidAPI gateway URL and headers as secondary mode", async () => {
+    const recorded: RecordedRequest[] = [];
+    const client = new FloodCheckClient({
+      rapidapiKey: "rapid-test-key",
       fetch: createMockFetch(recorded),
     });
 
@@ -67,7 +87,7 @@ describe("FloodCheckClient (TypeScript SDK)", () => {
     assert.ok(recorded[0].url.startsWith(`${DEFAULT_RAPIDAPI_BASE_URL}/v1/flood-zone?`));
     assert.equal(recorded[0].headers["x-rapidapi-key"], "rapid-test-key");
     assert.equal(recorded[0].headers["x-rapidapi-host"], DEFAULT_RAPIDAPI_HOST);
-    assert.equal(recorded[0].headers["x-web-app-secret"], undefined);
+    assert.equal(recorded[0].headers["x-api-key"], undefined);
   });
 
   it("uses Direct Railway URL and X-Web-App-Secret header", async () => {
@@ -86,13 +106,16 @@ describe("FloodCheckClient (TypeScript SDK)", () => {
   });
 
   it("throws when no credentials are configured", () => {
+    const prevDirect = process.env.FLOODCHECK_API_KEY;
     const prevKey = process.env.FLOODCHECK_RAPIDAPI_KEY;
     const prevSecret = process.env.FLOODCHECK_APP_SECRET;
+    delete process.env.FLOODCHECK_API_KEY;
     delete process.env.FLOODCHECK_RAPIDAPI_KEY;
     delete process.env.FLOODCHECK_APP_SECRET;
     try {
       assert.throws(() => new FloodCheckClient(), /Authentication required/);
     } finally {
+      if (prevDirect !== undefined) process.env.FLOODCHECK_API_KEY = prevDirect;
       if (prevKey !== undefined) process.env.FLOODCHECK_RAPIDAPI_KEY = prevKey;
       if (prevSecret !== undefined) process.env.FLOODCHECK_APP_SECRET = prevSecret;
     }
