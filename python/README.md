@@ -25,11 +25,11 @@ from floodcheck import FloodCheckClient
 
 with FloodCheckClient(api_key="YOUR_FLOODCHECK_API_KEY") as client:
     print(client.credits())
-    report = client.risk_summary(address="326 W Marion Ave, Punta Gorda, FL 33950")
+    report = client.risk_summary(address="80 Broad St, Charleston, SC 29401")
     print(report["risk"]["score"], report["risk"]["badge_level"])
 
     # RFC 7946 GeoJSON Feature
-    geojson = client.flood_zone(lat=26.9298, lon=-82.0454, format="geojson")
+    geojson = client.flood_zone(lat=32.7765, lon=-79.9311, format="geojson")
     print(geojson["type"], geojson["geometry"])
 ```
 
@@ -39,19 +39,19 @@ with FloodCheckClient(api_key="YOUR_FLOODCHECK_API_KEY") as client:
 from floodcheck import FloodCheckClient
 
 with FloodCheckClient(rapidapi_key="YOUR_RAPIDAPI_KEY") as client:
-    report = client.risk_summary(address="326 W Marion Ave, Punta Gorda, FL 33950")
+    report = client.risk_summary(address="80 Broad St, Charleston, SC 29401")
     print(report["risk"]["score"])
 ```
 
-### Direct Railway Origin Mode
+### Batch Screening
 
 ```python
 from floodcheck import FloodCheckClient
 
-with FloodCheckClient(web_app_secret="YOUR_WEB_APP_SECRET") as client:
+with FloodCheckClient(api_key="YOUR_FLOODCHECK_API_KEY") as client:
     batch = client.batch_risk([
-        {"id": "1", "address": "326 W Marion Ave, Punta Gorda, FL 33950"},
-        {"id": "2", "lat": 26.9298, "lon": -82.0454},
+        {"id": "1", "address": "80 Broad St, Charleston, SC 29401"},
+        {"id": "2", "lat": 29.2901, "lon": -94.7905},
     ])
     print(batch["summary"])
 ```
@@ -64,7 +64,7 @@ from floodcheck import AsyncFloodCheckClient
 
 async def main():
     async with AsyncFloodCheckClient(api_key="YOUR_FLOODCHECK_API_KEY") as client:
-        depth = await client.surge_depth(lat=26.9298, lon=-82.0454, category=3)
+        depth = await client.surge_depth(lat=29.2901, lon=-94.7905, category=3)
         print(depth["surge_depth"])
 
 asyncio.run(main())
@@ -72,11 +72,10 @@ asyncio.run(main())
 
 ## Environment Variables
 
-If `api_key` / `rapidapi_key` / `web_app_secret` are omitted, the client checks:
+If `api_key` / `rapidapi_key` are omitted, the client checks:
 
 - `FLOODCHECK_API_KEY` (default: `X-API-Key` against `https://api.floodcheck.us`)
 - `FLOODCHECK_RAPIDAPI_KEY` (and optional `FLOODCHECK_RAPIDAPI_HOST`)
-- `FLOODCHECK_APP_SECRET` (for direct Railway `X-Web-App-Secret` mode)
 - `FLOODCHECK_BASE_URL` (override base URL)
 
 ## Methods

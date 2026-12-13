@@ -23,14 +23,14 @@ const client = new FloodCheckClient({
 
 const balance = await client.credits();
 const report = await client.riskSummary({
-  address: "326 W Marion Ave, Punta Gorda, FL 33950",
+  address: "80 Broad St, Charleston, SC 29401",
 });
 console.log(balance, report.risk?.score, report.risk?.badge_level);
 
 // RFC 7946 GeoJSON Feature
 const geojson = await client.floodZone({
-  lat: 26.9298,
-  lon: -82.0454,
+  lat: 32.7765,
+  lon: -79.9311,
   format: "geojson",
 });
 console.log(geojson.type, geojson.geometry);
@@ -46,19 +46,19 @@ const client = new FloodCheckClient({
 });
 ```
 
-### Direct Railway Origin Mode
+### Batch Screening
 
 ```ts
 import { FloodCheckClient } from "@jordysupport/floodcheck";
 
 const client = new FloodCheckClient({
-  webAppSecret: process.env.FLOODCHECK_APP_SECRET,
+  apiKey: process.env.FLOODCHECK_API_KEY,
 });
 
 const batch = await client.batchRisk({
   items: [
-    { id: "1", address: "326 W Marion Ave, Punta Gorda, FL 33950" },
-    { id: "2", lat: 26.9298, lon: -82.0454 },
+    { id: "1", address: "80 Broad St, Charleston, SC 29401" },
+    { id: "2", lat: 29.2901, lon: -94.7905 },
   ],
 });
 console.log(batch.summary);

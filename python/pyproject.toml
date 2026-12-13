@@ -34,7 +34,8 @@ dev = [
 
 [project.urls]
 Homepage = "https://floodcheck.us"
-Documentation = "https://rapidapi.com/jord9211/api/floodcheck-api-v1-1"
+Documentation = "https://floodcheck.us/#developers"
+Repository = "https://github.com/Jord9211/floodcheck-sdk"
 
 [tool.setuptools.packages.find]
 include = ["floodcheck*"]
