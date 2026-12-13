@@ -25,7 +25,7 @@
   "homepage": "https://floodcheck.us/#developers",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Jord9211/floodcheck-sdk.git"
+    "url": "git+https://github.com/Jord9211/floodcheck-sdk.git"
   },
   "bugs": {
     "url": "https://github.com/Jord9211/floodcheck-sdk/issues"
