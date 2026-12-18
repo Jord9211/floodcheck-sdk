@@ -10,7 +10,8 @@ import httpx
 DEFAULT_API_BASE_URL = "https://api.floodcheck.us"
 DEFAULT_RAPIDAPI_BASE_URL = "https://floodcheck-api-v1-1.p.rapidapi.com"
 DEFAULT_RAPIDAPI_HOST = "floodcheck-api-v1-1.p.rapidapi.com"
-DEFAULT_RAILWAY_BASE_URL = "https://floodcheck-api-production.up.railway.app"
+DEFAULT_ORIGIN_BASE_URL = "https://floodcheck-api-89853981163.us-east4.run.app"
+DEFAULT_RAILWAY_BASE_URL = DEFAULT_ORIGIN_BASE_URL
 
 OutputFormat = Literal["json", "geojson"]
 
@@ -58,13 +59,13 @@ def _resolve_config(
         resolved_base = base_url or env_base_url or DEFAULT_RAPIDAPI_BASE_URL
     elif resolved_secret:
         headers["X-Web-App-Secret"] = resolved_secret
-        resolved_base = base_url or env_base_url or DEFAULT_RAILWAY_BASE_URL
+        resolved_base = base_url or env_base_url or DEFAULT_ORIGIN_BASE_URL
     elif allow_unauthenticated:
         resolved_base = base_url or env_base_url or DEFAULT_API_BASE_URL
     else:
         raise ValueError(
             "Authentication required: provide api_key (direct https://api.floodcheck.us), "
-            "rapidapi_key (RapidAPI), or web_app_secret (direct Railway), "
+            "rapidapi_key (RapidAPI), or web_app_secret (direct Cloud Run origin), "
             "or set FLOODCHECK_API_KEY / FLOODCHECK_RAPIDAPI_KEY / FLOODCHECK_APP_SECRET."
         )
 

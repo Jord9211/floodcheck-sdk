@@ -13,7 +13,9 @@ import type {
 export const DEFAULT_API_BASE_URL = "https://api.floodcheck.us";
 export const DEFAULT_RAPIDAPI_BASE_URL = "https://floodcheck-api-v1-1.p.rapidapi.com";
 export const DEFAULT_RAPIDAPI_HOST = "floodcheck-api-v1-1.p.rapidapi.com";
-export const DEFAULT_RAILWAY_BASE_URL = "https://floodcheck-api-production.up.railway.app";
+export const DEFAULT_ORIGIN_BASE_URL = "https://floodcheck-api-89853981163.us-east4.run.app";
+/** @deprecated Use DEFAULT_ORIGIN_BASE_URL (now hosted on Google Cloud Run). */
+export const DEFAULT_RAILWAY_BASE_URL = DEFAULT_ORIGIN_BASE_URL;
 
 export class FloodCheckError extends Error {
   readonly statusCode?: number;
@@ -123,12 +125,12 @@ export class FloodCheckClient {
       resolvedBase = options.baseUrl ?? envBaseUrl ?? DEFAULT_RAPIDAPI_BASE_URL;
     } else if (webAppSecret) {
       headers["X-Web-App-Secret"] = webAppSecret;
-      resolvedBase = options.baseUrl ?? envBaseUrl ?? DEFAULT_RAILWAY_BASE_URL;
+      resolvedBase = options.baseUrl ?? envBaseUrl ?? DEFAULT_ORIGIN_BASE_URL;
     } else if (options.allowUnauthenticated) {
       resolvedBase = options.baseUrl ?? envBaseUrl ?? DEFAULT_API_BASE_URL;
     } else {
       throw new Error(
-        "Authentication required: pass apiKey (direct https://api.floodcheck.us), rapidapiKey (RapidAPI), or webAppSecret (direct Railway), or set FLOODCHECK_API_KEY / FLOODCHECK_RAPIDAPI_KEY / FLOODCHECK_APP_SECRET."
+        "Authentication required: pass apiKey (direct https://api.floodcheck.us), rapidapiKey (RapidAPI), or webAppSecret (direct Cloud Run origin), or set FLOODCHECK_API_KEY / FLOODCHECK_RAPIDAPI_KEY / FLOODCHECK_APP_SECRET."
       );
     }
 
